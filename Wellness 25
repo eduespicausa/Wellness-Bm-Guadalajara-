@@ -1,0 +1,245 @@
+
+import React from 'react';
+import Header from './components/Header';
+import Dashboard from './components/Dashboard';
+
+const App: React.FC = () => {
+  return (
+    <div className="min-h-screen bg-gray-50 text-gray-800">
+      <Header />
+      <main>
+        <Dashboard />
+      </main>
+    </div>
+  );
+};
+
+export default App;
+
+
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Seguimiento de Bienestar del Equipo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/papaparse@5.4.1/papaparse.min.js"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://esm.sh/react@^19.1.1/",
+    "react": "https://esm.sh/react@^19.1.1",
+    "react-dom/": "https://esm.sh/react-dom@^19.1.1/",
+    "recharts": "https://esm.sh/recharts@^3.1.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="bg-gray-100">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
+
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App';
+
+const rootElement = document.getElementById('root');
+if (!rootElement) {
+  throw new Error("Could not find root element to mount to");
+}
+
+const root = ReactDOM.createRoot(rootElement);
+root.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+
+{
+  "name": "Team Wellness Tracker",
+  "description": "A web application for tracking daily wellness data from sports team players, sourced from a Google Sheet. It provides visualizations, trend analysis, and automated alerts for coaches to monitor player well-being.",
+  "requestFramePermissions": [],
+  "prompt": ""
+}
+{
+  "name": "team-wellness-tracker",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "recharts": "^3.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.0"
+  }
+}
+
+# Run and deploy your AI Studio app
+
+This contains everything you need to run your app locally.
+
+## Run Locally
+
+**Prerequisites:**  Node.js
+
+
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`
+
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "module": "ESNext",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "allowJs": true,
+    "jsx": "react-jsx",
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    },
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  }
+}
+
+export interface RawWellnessDataRow {
+  'Marca temporal': string;
+  'Nombre': string;
+  'Fecha de hoy': string;
+  'Fatiga general (carga, agujetas...)': string;
+  'Cansancio (calidad del sueño)': string;
+  'Dolor (molestias/lesiones)': string;
+  'Si hay dolor por molestias o lesiones, ¿De que zona / articulación / musculatura se trata?': string;
+  'Estrés Psicológico (Por cualquier motivo, deportivos, personales, medioambientales, etc)': string;
+}
+
+export const METRICS = [
+  'generalFatigue',
+  'physicalTiredness',
+  'muscleSoreness',
+  'psychologicalStress',
+] as const;
+
+export type WellnessMetricKey = typeof METRICS[number];
+
+export type WellnessMetrics = {
+  [key in WellnessMetricKey]: number;
+};
+
+export interface WellnessEntry extends WellnessMetrics {
+  player: string;
+  date: Date;
+  painDescription: string;
+}
+
+export enum AlertType {
+  HighRisk = 'Riesgo Alto',
+  Deviation = 'Desviación',
+  MissingEntry = 'Falta de Datos',
+}
+
+export interface Alert {
+  id: string; // Unique identifier for dismissing
+  player: string;
+  date: Date;
+  type: AlertType;
+  message: string;
+  // Metric and value are optional because they don't apply to all alert types (e.g., MissingEntry)
+  metric?: WellnessMetricKey;
+  value?: number;
+}
+
+export interface PlayerData {
+  entries: WellnessEntry[];
+  historicalAverages: WellnessMetrics;
+  alerts: Alert[];
+}
+
+export interface TeamAverages {
+  date: Date;
+  averages: WellnessMetrics;
+  count: number;
+}
+import path from 'path';
+import { defineConfig, loadEnv } from 'vite';
+
+export default defineConfig(({ mode }) => {
+    const env = loadEnv(mode, '.', '');
+    return {
+      define: {
+        'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
+        'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY)
+      },
+      resolve: {
+        alias: {
+          '@': path.resolve(__dirname, '.'),
+        }
+      }
+    };
+});
+
+GEMINI_API_KEY=PLACEHOLDER_API_KEY
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
